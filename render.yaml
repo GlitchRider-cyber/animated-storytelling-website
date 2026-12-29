@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: alexander-the-great
+    runtime: static
+    buildCommand: echo "Static site, nothing to build"
+    staticPublishPath: ./public
+    headers:
+      - path: /img/*
+        name: Cache-Control
+        value: public, max-age=86400
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin

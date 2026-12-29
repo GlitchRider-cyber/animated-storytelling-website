@@ -1,0 +1,71 @@
+// THE STORY. Times are in "beats"; the whole scroll runs from 0 to END.
+// Each scene is one of the supplied pictures, split into layers that sit at different depths.
+// cam: [sideways, up, forward, zoom] at the start and end of the scene. focus / portal: points in the picture (0-1).
+const END = 200;
+const SCENES = [
+  { id: 'opis', img: '10', w: 980, h: 654, a: 0, b: 13, hor: .50, near: 1.7, far: 5, layers: [['10-hero', 143, 61, 396, 452, 1.55], ['10-front', 0, 342, 980, 312, 1.02]],
+    cam: [[-.035, 0, 0, 1.07], [.02, .02, .52, 1.32]], focus: [.29, .30], pull: [.15, .95], portal: [.275, .22], dust: [.62, .46, .32], light: .92 },
+  { id: 'eyes', img: '12', w: 2000, h: 1121, a: 9, b: 23, hor: .35, near: 2.2, far: 6, layers: [['12-hero', 0, 0, 1027, 1121, 1.3]],
+    cam: [[-.04, 0, 0, 1.06], [.03, .0, .46, 1.5]], focus: [.345, .30], pull: [.2, 1], portal: [.335, .30], dust: [.70, .42, .22], light: 1 },
+  { id: 'philip', img: '07', w: 900, h: 600, a: 19, b: 37, hor: .47, near: 1.6, far: 6, layers: [['07-hero', 0, 95, 306, 461, 1.25]],
+    cam: [[-.05, .02, 0, 1.16], [.03, 0, .42, 1.30]], focus: [.42, .36], focus2: [.66, .38], pull: [.5, 1], portal: [.60, .36], dust: [.72, .62, .46], light: .95 },
+  { id: 'sea', sea: 1, a: 33, b: 48, dust: [.80, .55, .36], light: 1 },
+  { id: 'cavalry', img: '06', w: 2048, h: 1910, a: 44, b: 58, hor: .62, near: 1.7, far: 5, layers: [['06-hero', 174, 464, 1651, 1446, 1.2]],
+    cam: [[.05, 0, 0, 1.06], [-.04, 0, .42, 1.25]], focus: [.55, .47], pull: [.9, 1], portal: [.45, .46], dust: [.66, .58, .48], light: .95 },
+  { id: 'gaugamela', pf: [.32, .50], img: '01', w: 1408, h: 768, a: 54, b: 73, hor: .26, near: 1.25, far: 6, sun: [.825, .075, .8], layers: [['01-mid', 340, 283, 236, 196, 2.0], ['01-front', 0, 461, 747, 307, 1.02], ['01-front3', 998, 507, 410, 261, .98], ['01-front2', 684, 624, 92, 144, .82]],
+    cam: [[-.06, 0, 0, 1.06], [.05, .02, .52, 1.12]], focus: [.40, .46], focus2: [.52, .30], pull: [.1, .8], portal: [.535, .27], dust: [.80, .62, .40], light: 1 },
+  { id: 'egypt', img: '03', w: 1024, h: 1024, a: 69, b: 83, hor: .70, near: 1.5, far: 6, sky: .06, layers: [['pyr', 380, 250, 700, 380, 4.4], ['03-hero', 215, 284, 347, 546, 1.3]],
+    cam: [[-.09, 0, 0, 1.05], [.08, 0, .42, 1.18]], focus: [.42, .52], focus2: [.50, .50], pull: [.9, 1], portal: [.74, .52], dust: [.80, .52, .32], light: 1 },
+  { id: 'kush', pf: [.72, .46], img: '04', w: 709, h: 494, a: 79, b: 94, hor: .42, near: 1.6, far: 7, sun: [.378, .285, .7], snow: 1, layers: [['04-hero', 339, 35, 370, 459, 1.15]],
+    cam: [[.05, 0, 0, 1.05], [-.03, 0, .26, 1.06]], focus: [.66, .44], focus2: [.5, .34], pull: [.2, .9], portal: [.40, .30], dust: [.60, .48, .42], light: 1 },
+  { id: 'india', pf: [.16, .36], img: '09', w: 1200, h: 628, a: 90, b: 105, hor: .17, near: 1.35, far: 6, layers: [['09-bush', 636, 174, 564, 454, 1.25], ['09-hero', 0, 64, 613, 564, 1.05]],
+    cam: [[-.05, 0, 0, 1.06], [.0, .01, .30, 1.07]], focus: [.27, .45], focus2: [.42, .36], pull: [0, .5], portal: [.50, .30], dust: [.70, .60, .46], light: .95 },
+  { id: 'danger', img: '08', w: 1200, h: 686, a: 101, b: 115, hor: .22, near: 1.4, far: 6, layers: [['08-mid', 488, 143, 382, 390, 1.6], ['08-front2', 877, 358, 323, 328, 1.12], ['08-front', 0, 343, 775, 343, 1.0]],
+    cam: [[.06, 0, 0, 1.06], [-.05, .02, .44, 1.3]], focus: [.56, .40], pull: [.3, 1], portal: [.55, .30], dust: [.62, .50, .34], light: [1, .72] },
+  { id: 'wounds', img: '13', w: 1200, h: 904, a: 111, b: 122, hor: .9, near: 3, far: 3.4, oval: 1, layers: [],
+    cam: [[-.05, 0, -.75, 1], [.05, 0, .9, 1.12]], focus: [.5, .5], focus2: [.70, .42], pull: [0, .9], portal: [.72, .40], dust: [.16, .10, .07], light: [.72, .85] },
+  { id: 'stood', img: '05', w: 960, h: 1200, a: 118, b: 133, hor: .9, near: 3, far: 4, layers: [['05-hero', 0, 68, 960, 1132, 1.5]],
+    cam: [[.04, 0, 0, 1.06], [-.02, 0, .24, 1.08]], focus: [.45, .24], focus2: [.42, .16], pull: [1, 1], portal: [.39, .17], dust: [.16, .11, .08], light: [.9, .8] },
+  { id: 'spears', img: '11', w: 800, h: 400, a: 128, b: 148, hor: .74, near: 3.6, far: 6, layers: [], spears: 1,
+    cam: [[-.10, 0, 0, 1.08], [.05, .02, 1.75, 1.55]], focus: [.535, .48], pull: [.4, 1], portal: [.54, .40], dust: [.78, .44, .16], light: 1 },
+  { id: 'home', img: '12', w: 2000, h: 1121, a: 144, b: 161, hor: .35, near: 2.2, far: 6, still: 1, layers: [['12-hero', 0, 0, 1027, 1121, 1.3]],
+    cam: [[.02, 0, .34, 1.26], [-.02, 0, 0, 1.06]], focus: [.345, .30], pull: [.9, .4], portal: [.335, .30], dust: [.10, .06, .045], light: 1 },
+  { id: 'army', out: 1, img: '10', w: 980, h: 654, a: 157, b: 174, hor: .50, near: 1.7, far: 5, layers: [['10-hero', 143, 61, 396, 452, 1.55], ['10-front', 0, 342, 980, 312, 1.02]],
+    cam: [[.02, .02, .56, 1.35], [-.03, 0, 0, 1.06]], focus: [.29, .30], pull: [1, .1], portal: [.275, .22], dust: [.42, .30, .22], light: .9 },
+  { id: 'sunset', pf: [.62, .27], out: 1, img: '02', w: 1000, h: 666, a: 170, b: 200, hor: .42, near: 1.6, far: 7, sun: [.733, .385, .9], embers: 1, layers: [['02-hero', 0, 103, 714, 563, 1.15]],
+    cam: [[.03, .01, .40, 1.22], [-.03, 0, 0, 1.05]], focus: [.50, .40], focus2: [.42, .45], pull: [1, .3], portal: [.62, .50], dust: [.50, .28, .16], light: [1, .42] },
+];
+const CUES = [
+  [-1, 6.2, 'r title', '<small>324 BC. Opis, Mesopotamia.</small><h1>Alexander the Great</h1>'],
+  [13, 19, 'r', 'One king. One army.\nA journey that changed history.'],
+  [20.8, 25.5, 'place', 'Macedonia', 'The years before'],
+  [23.5, 29, 'r high', 'Before we became conquerors, we were struggling to defend our own lands.'],
+  [29.6, 34.6, 'l', 'My father gave us strength.\nI gave us a world to conquer.'],
+  [35.3, 40, 'place', 'The Hellespont', 'Crossing into Asia'],
+  [38, 44, 'c high', 'We crossed the sea.'],
+  [48, 54.6, 'r', 'We challenged an empire.'],
+  [56.5, 61, 'place', 'Persia', 'The empire on the horizon'],
+  [57.8, 63.4, 'r high', 'And together, we changed the fate of nations.'],
+  [72.5, 80.2, 'place', 'Egypt', 'Under the old kings’ stones'],
+  [82, 86, 'place', 'The Hindu Kush', 'Snow and thin air'],
+  [83.6, 90.2, 'l', 'We crossed mountains no army believed possible.'],
+  [92.6, 97, 'place', 'India', 'The river Hydaspes'],
+  [94.8, 101.4, 'r', 'We travelled beyond the edges of the world we once knew.'],
+  [104.6, 111, 'l high', 'I faced the dangers you faced.'],
+  [114, 119.6, 'c low', 'I carried the wounds of our journey.'],
+  [122, 129, 'l low', 'I stood where you stood.'],
+  [132, 138, 'c high', 'And now, after everything we have endured together…'],
+  [139, 145, 'c low', 'You wish to leave me behind.'],
+  [148.5, 153, 'r', '<div class="big">Go home.</div>'],
+  [153.6, 159.4, 'r', 'Tell them what we achieved together.'],
+  [161.8, 169.6, 'r', 'Tell them of the mountains, the rivers, the kingdoms and the world we crossed.'],
+  [173.6, 180, 'r', 'And tell them what it cost to conquer it.'],
+  [181, 186, 'r', 'Empires rise.\nEmpires fall.'],
+  [186.6, 192.4, 'r', 'But the stories of those who change the world remain.'],
+  [193.4, 999, 'r mid', '<h1>Alexander the Great</h1><small class="after">356–323 BC</small>'],
+];
+const CHAPTERS = [['The camp at Opis', 0], ['Before greatness', 23], ['The sea', 36], ['Persia', 57], ['Egypt to India', 73], ['The shared struggle', 104], ['The army turns', 131], ['The final speech', 148], ['Sunset', 180]];
+// Campaign map: simplified coastlines and route, longitude / latitude
+const SEAS = ['14,33 14.6,32.4 20,30.8 20,32.3 22,32.9 25,31.6 29,30.9 31,31.5 32.5,31.1 34.2,31.3 35,32.8 35.9,35 36.1,36.8 34.5,36.6 32.5,36.1 30.6,36.8 29,36.3 27.4,37 26.4,38.4 26.8,39.4 26.1,40.1 27.4,40.4 29,40.6 29,41 27.5,41 25.8,40.8 24,40.7 23.8,40 22.8,40.4 23,39.2 24,38.2 23,37.4 22.8,36.5 21.6,36.9 21.2,38.3 19.5,40 19.4,41.8 17,43 14,45 10,45 10,33', '28,41.4 28,43.5 29.7,45 31,46 33,46 32.6,45.3 33.6,44.5 35.4,45 37,45.2 39,44 41.5,42.5 41.5,41.5 39,41 36.5,41.3 35,42 32,41.7 29.2,41.2', '47,44.5 48,46 51,46.9 53,46.6 53,45 51,44.3 52.8,42.5 53,41 53.8,39 53.9,37 51,36.7 49,37.6 49,39 49.8,40.4 48.5,42 47.5,43', '32.5,29.9 33.7,28 35.5,24.5 37.3,21 38,16 42,16 39.6,20 39,21.5 37,24.7 35,28 35,29.5 34.3,27.9 33,29.5', '48,30 50,30.1 51,28 52.7,27.5 55,26.8 56.5,27.1 57.2,25.7 61.5,25.1 66.5,25.3 67.3,24.2 68.5,23.3 69,22.3 70.5,20.8 72.6,21.5 73,16 90,8 50,8 53,16 57.8,19 59.8,22.5 58.6,23.6 56.7,24.4 56.3,26.2 54,24.2 51.5,24.2 51.5,25.8 50.7,24.9 50,26.7 48.2,29.5'];
+const ITALY = '12,42 15.6,40 16.2,38 17,39.5 18.5,40 16,41.9 13.6,43.6 12,44.5 8,44.5 8,43';
+const ROUTE = [[22.5, 40.8, 'Pella'], [26.3, 40.3], [27.3, 40.2], [27.4, 38.2], [30.6, 37], [32, 39.6], [36.2, 36.8, 'Issus'], [35.2, 33.3], [31.3, 29.9, 'Memphis'], [28, 31], [25.5, 29.2, 'Siwa'], [31.3, 30.2], [35.4, 33.4], [38.5, 36], [43.3, 36.5, 'Gaugamela'], [44.4, 32.5, 'Babylon'], [48.3, 32.2], [52.9, 29.9, 'Persepolis'], [49, 34.8], [55, 36.2], [62.2, 34.3], [65.7, 31.6], [69.2, 35, 'Hindu Kush'], [66.9, 36.8], [67, 39.6, 'Samarkand'], [69, 35.4], [73.4, 32.9, 'Hydaspes'], [75, 31.2], [71, 28.6], [68.2, 25.2], [62, 26.4], [56.5, 28.2], [52.6, 29.7], [48.2, 32], [44.3, 33.6, 'Opis']];

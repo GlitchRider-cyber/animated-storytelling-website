@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alexander the Great</title>
+<meta name="claude:search" content="A scroll-driven cinematic story of Alexander the Great and his speech to the army at Opis. Scrolling moves the camera through layered painted scenes, a sea crossing, battles, deserts, mountains and a river, and back to the camp at sunset; scrolling up reverses it. Has a campaign map with chapters and an optional soundscape. Scrollytelling, parallax film, interactive history.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0706">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=GFS+Neohellenic:wght@400;700&family=Marcellus&display=swap">
+<style>
+:root{--night:#0b0706;--ivory:#f6ead2;--gold:#e9b65a;--red:#b3301f}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--night)}
+body{margin:0;background:var(--night);color:var(--ivory);color-scheme:dark;font:18px/1.45 "GFS Neohellenic",Georgia,serif;overflow-x:clip}
+h1,h2,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+#stage{position:fixed;inset:0;height:100vh;height:100lvh;overflow:hidden;background:var(--night)}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="film" aria-hidden="true"></canvas>
+
+  <style>
+  .cue{position:absolute;z-index:2;width:min(560px,40vw);visibility:hidden;font-family:Marcellus,"GFS Neohellenic",Georgia,serif;font-size:clamp(27px,3.35vw,54px);line-height:1.14;letter-spacing:.005em;text-wrap:balance;pointer-events:none;will-change:transform}
+  .cue::before{content:"";position:absolute;inset:-130px -170px;z-index:-1;background:radial-gradient(closest-side,rgba(11,7,6,.58),rgba(11,7,6,.42) 35%,rgba(11,7,6,.16) 70%,rgba(11,7,6,0))}
+  .cue span{display:inline-block;white-space:pre;text-shadow:0 1px 14px rgba(11,7,6,.75)}
+  .l{left:max(6vw,24px);top:50%}.r{right:max(6vw,24px);top:50%}.c{left:50%;top:50%;text-align:center;width:min(820px,84vw)}
+  .low{top:77%}.title{top:61%}.high{top:23%}
+  .cue h1,.cue .big{font:inherit;font-size:clamp(46px,7vw,112px);line-height:.98}
+  .cue small{display:block;font:400 clamp(17px,1.35vw,21px)/1.4 "GFS Neohellenic",Georgia,serif;margin-bottom:.8em}
+  .cue .after{margin:1em 0 0}
+  .place{font-size:clamp(17px,1.4vw,22px);font-family:"GFS Neohellenic",Georgia,serif;width:auto;top:auto;bottom:max(5.5vh,30px);left:max(6vw,24px);line-height:1.3}
+  .place::before{inset:-80px -110px}
+  .place b{display:block;font:400 clamp(30px,3vw,46px)/1.05 Marcellus,Georgia,serif}
+  @media(max-aspect-ratio:1/1){.cue:not(.place){left:22px;right:22px;width:auto;top:auto;bottom:15vh;text-align:left}.cue.c{text-align:center}.cue.mid{bottom:auto;top:42%}.place{bottom:4.5vh;left:22px}.cue::before{inset:-90px -60px}}
+  </style>
+  <section id="cues" aria-label="The story"></section>
+
+  <style>
+  #scrollhint{position:absolute;left:50%;bottom:max(4vh,22px);transform:translateX(-50%);text-align:center;font-size:17px;z-index:3;text-shadow:0 1px 10px #0b0706}
+  #scrollhint i{display:block;width:1px;height:44px;margin:10px auto 0;background:linear-gradient(var(--gold),transparent);transform-origin:top;animation:drip 2.2s ease-in-out infinite}
+  @keyframes drip{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+  .hud{position:absolute;z-index:6;top:max(18px,env(safe-area-inset-top));right:max(18px,3vw);display:flex;gap:6px}
+  .hud button{min-height:44px;padding:0 14px;display:flex;align-items:center;gap:9px;text-shadow:0 1px 8px #0b0706;border-radius:3px;transition:color .2s}
+  .hud button:hover{color:var(--gold)}.hud svg{width:20px;height:20px;filter:drop-shadow(0 1px 4px #0b0706)}
+  #bar{position:absolute;z-index:5;left:0;right:0;bottom:0;height:3px;background:rgba(246,234,210,.16)}#bar i{display:block;height:100%;background:var(--gold);transform-origin:left;transform:scaleX(0)}
+  #load{position:absolute;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:20px;text-align:center;background:var(--night);transition:opacity 1.2s;padding:24px}
+  #load p{font:clamp(28px,4vw,46px)/1.1 Marcellus,Georgia,serif}#load div{width:min(300px,60vw);height:2px;background:#3a2a20}#load div i{display:block;height:100%;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+  #load.done{opacity:0;pointer-events:none}
+  </style>
+  <div id="scrollhint">Scroll to begin<i></i></div>
+  <nav class="hud" aria-label="Controls">
+    <button id="mapbtn" aria-expanded="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1.5 4.5 7 2.5l6 2.5 5.5-2v12.5L13 17.5l-6-2.5-5.5 2zM7 2.5V15M13 5v12.5"/></svg>Map</button>
+    <button id="snd" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7.5h3L10.5 4v12L6 12.5H3z"/><path id="wave" d="M13 7.5l4 5M17 7.5l-4 5"/></svg><span>Sound off</span></button>
+  </nav>
+
+  <style>
+  #map{position:absolute;inset:0;z-index:4;opacity:0;visibility:hidden}
+  #map svg{position:absolute;inset:0;width:100%;height:100%}
+  #map .veil{position:absolute;inset:0;background:rgba(11,7,6,.74)}
+  #map .sea{fill:#17242b;stroke:#6f8587;stroke-width:calc(var(--u)*1.2px);stroke-linejoin:round}
+  #map .rt{fill:none;stroke:var(--gold);stroke-width:calc(var(--u)*4px);stroke-linejoin:round;stroke-linecap:round}
+  #map .gh{fill:none;stroke:#f6ead2;stroke-opacity:.2;stroke-width:calc(var(--u)*1.6px);stroke-dasharray:.3 .5}
+  #map text{fill:var(--ivory);font-family:"GFS Neohellenic",Georgia,serif;paint-order:stroke;stroke:#0b0706;font-size:calc(var(--u)*21px);stroke-width:calc(var(--u)*5px);stroke-linejoin:round}
+  #map.open{opacity:1!important;visibility:visible!important;z-index:5}#map.open .veil{background:rgba(11,7,6,.9)}
+  #chap{display:none;position:absolute;left:0;right:0;bottom:0;padding:18px max(4vw,16px) max(26px,4vh);list-style:none;margin:0;gap:4px 10px;flex-wrap:wrap;justify-content:center;background:linear-gradient(transparent,#0b0706 45%)}
+  #map.open #chap{display:flex}#chap button{min-height:44px;padding:6px 14px;font-size:18px;border-bottom:1px solid transparent}#chap button:hover{color:var(--gold)}#chap [aria-current]{color:var(--gold);border-color:var(--gold)}
+  @media(max-aspect-ratio:1/1){#map.open svg{height:58%}#chap button{padding:6px 10px;font-size:17px}}
+  </style>
+  <div id="map" role="group" aria-label="Map of the campaign"><div class="veil"></div><svg id="mapsvg" preserveAspectRatio="xMidYMid slice"></svg><ul id="chap"></ul></div>
+  <div id="bar"><i></i></div>
+
+  <style>
+  #end{position:absolute;z-index:3;left:0;right:0;bottom:max(5vh,26px);text-align:center;padding:0 22px;visibility:hidden;font-size:16px;text-shadow:0 1px 8px #0b0706}
+  #end p{max-width:60ch;margin:0 auto 10px}#end button{min-height:44px;padding:0 22px;border:1px solid var(--gold);background:rgba(11,7,6,.5);font-size:18px}#end button:hover{background:var(--gold);color:var(--night)}
+  </style>
+  <footer id="end"><p>A modern retelling inspired by Arrian’s account of the speech at Opis. These are not Alexander’s exact words, which are unknown.</p><button id="again">Return to the beginning</button></footer>
+  <div id="load"><p>Alexander the Great</p><div><i></i></div><span id="loadt">Gathering the army</span></div>
+</main>
+<div id="track" aria-hidden="true"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="story.js"></script>
+<script src="film.js"></script>
+</body>
+</html>
